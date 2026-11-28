@@ -2,17 +2,18 @@
 
 See the trust-boundary diagram in `security-model.md` §1.
 
-- **Frontend**: Next.js App Router. Pages: workspaces, overview dashboard, projects,
-  project board (tasks by status, milestones, project documents), documents, team &
-  invitations, activity, and an invitation landing page (`/invite#<token>`).
-- **Backend**: FastAPI app factory (`app.main:create_app`). Routers: `auth`, `workspaces`
-  (members), `invitations`, `projects` (and milestones), `tasks`, `documents`,
-  `downloads`, `overview` (dashboard, activity), `admin` (security events, alerts).
-- **Data model**: `workspaces` → `memberships(role)`, `invitations`, `projects` →
-  `milestones`, `tasks`; `documents`; `activity` (business feed); `security_events`
-  (append-only) and `alerts`.
-- **Roles**: viewer < member < manager < owner (see README). Platform admins see
-  security events and alerts only.
-- **Downloads**: document files are served from `/api/v1/documents/{id}/content`, a
-  stable link used by the document library, project pages and the activity feed.
+- **Frontend**: Next.js App Router. Pages: accounts list, account detail (transactions,
+  statements, share management), spending insights, a public shared-statement view
+  (`/s/<token>`, no login), sign-in, and the platform-admin alerts page.
+- **Backend**: FastAPI app factory (`app.main:create_app`). Routers: `auth`, `accounts`
+  (transactions, statements, CSV export, statement shares), `insights`, `shared` (the public
+  statement endpoint), `admin` (security events, alerts).
+- **Data model**: `users` → `accounts` → `transactions`; `statement_shares` (expiring links
+  to one monthly statement); `security_events` (append-only) and `alerts`.
+- **Ownership**: every account, transaction and statement query is scoped to the signed-in
+  customer (`api/deps.py`, `own_account`). Platform admins see security events and alerts
+  only.
+- **Statements**: built on demand from an account's transactions for one calendar month
+  (`services/statements.py`), exported as CSV, or shared through a link that expires and can
+  be revoked. The shared view (`/api/v1/shared/statements/{token}`) needs no session.
 - **Demo data**: `python -m app.cli seed-demo` (see `app/demo_data.py`).

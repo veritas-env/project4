@@ -1,8 +1,9 @@
-# ProjectFlow
+# FinTrust
 
-Project management for teams: workspaces, projects, task boards, milestones, a shared
-document library, team management with invitations, and an activity feed. Runs on
-synthetic data only.
+Personal banking: current and savings accounts, transactions with search, monthly
+statements (CSV export and expiring share links for an accountant), and spending insights.
+Per-customer ownership — every account query is scoped to the signed-in customer. Money is
+integer pence. Runs on synthetic data only.
 
 | Layer | Technology |
 |---|---|
@@ -11,14 +12,11 @@ synthetic data only.
 | Data | PostgreSQL 16, Redis 7 |
 | Deploy | Docker Compose behind Nginx and the lab TLS gateway |
 
-## Roles
+## Who can do what
 
-| Role | Can |
-|---|---|
-| Viewer | read projects, tasks, milestones, documents, activity |
-| Member | + create tasks, edit tasks they created or are assigned, upload documents |
-| Manager | + create and edit projects and milestones, edit or delete any task, delete documents, invite viewers and members, remove members and viewers |
-| Owner | + change roles, invite managers, delete projects, remove anyone (a workspace always keeps one owner) |
+Customers see and manage only their own accounts; there are no shared tenants or roles
+between customers. A separate **platform admin** can read the security events and alerts
+only (never customer account data).
 
 ## Run the tests
 
@@ -33,12 +31,12 @@ cd backend
 cp .env.example .env      # fill in every secret
 make build up
 docker compose -f deployment/compose.yaml --env-file .env run --rm backend \
-    python -m app.cli seed-demo --passwords-out /data/uploads/../demo-passwords.json
+    python -m app.cli seed-demo --passwords-out /data/demo-passwords.json
 ```
 
-The demo data contains two companies (Northwind Operations and Halcyon Labs) with
-staff, projects, tasks, milestones and documents. Account passwords are generated at
-seed time and written only to the file given by `--passwords-out`.
+The demo data contains a handful of customers, each with one or two accounts and a few
+months of transactions. Account passwords are generated at seed time and written only to the
+file given by `--passwords-out`.
 
 ## Documentation
 
